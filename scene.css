@@ -1,0 +1,767 @@
+/* ============================================================================
+   Queen Jazmin's Secret Garden — Phase 1–2 cinematic environment
+   Loaded after style.css. Purely additive: overrides presentation only.
+   No storage, audio, backup, writing or photo logic is touched here.
+   ========================================================================== */
+
+:root{
+  --sc-ink:#040a12;
+  --sc-midnight:#071320;
+  --sc-deep:#0a1a2b;
+  --sc-teal:#1d4a52;
+  --sc-teal-lite:#2f6b74;
+  --sc-silver:#cfe3ef;
+  --sc-mist:rgba(176,212,232,.14);
+  --sc-gold:#f0c987;
+  --sc-gold-deep:#b8873f;
+}
+
+/* ---------------------------------------------------------------- screens
+   style.css animates .screen with a transform. A transformed ancestor turns
+   position:fixed children into absolutely-positioned ones, so the fixed scene
+   stage must never see a transformed .screen. Fade on opacity only. */
+.screen{animation:scScreenFade .75s ease}
+@keyframes scScreenFade{from{opacity:0}to{opacity:1}}
+
+#welcome,#garden,#room,#bridge,#allBooks{position:relative}
+
+/* ------------------------------------------------------------------ stage */
+.stage{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 78% at 50% 4%, #16293c 0%, #0b1626 40%, #060d18 74%, #03070d 100%);
+  contain:paint;
+}
+.stage--welcome{background:
+    radial-gradient(110% 70% at 68% 8%, #1b3348 0%, #0b1626 42%, #050b14 76%, #02060b 100%)}
+
+.camera{
+  position:absolute;
+  inset:0;
+  animation:scDolly 1.5s cubic-bezier(.16,.84,.3,1);
+}
+@keyframes scDolly{from{opacity:.35;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}
+
+.layer{
+  position:absolute;
+  inset:0;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:cover;
+  transform:
+    translate3d(calc(var(--cam-x,0) * var(--px,0) * 1px), calc(var(--cam-y,0) * var(--px,0) * 1px), 0)
+    scale(var(--z,1))
+    scaleX(var(--fx,1))
+    scaleY(var(--fy,1));
+}
+
+/* --------------------------------------------------------- sky & light */
+.stars{
+  inset:-2%;
+  opacity:.6;
+  background-repeat:no-repeat;
+  background-image:
+    radial-gradient(1.4px 1.4px at 8% 14%, #eaf4ffd9 99%, transparent),
+    radial-gradient(1px 1px at 21% 7%, #dcecffb3 99%, transparent),
+    radial-gradient(1.2px 1.2px at 34% 19%, #f2f8ffcc 99%, transparent),
+    radial-gradient(.9px .9px at 47% 6%, #d6e8facc 99%, transparent),
+    radial-gradient(1.1px 1.1px at 58% 15%, #eaf4ffb3 99%, transparent),
+    radial-gradient(1.3px 1.3px at 72% 8%, #f6fbffd9 99%, transparent),
+    radial-gradient(1px 1px at 84% 21%, #dcecffb3 99%, transparent),
+    radial-gradient(1.2px 1.2px at 93% 11%, #eaf4ffcc 99%, transparent),
+    radial-gradient(.9px .9px at 15% 30%, #cfe3f2a6 99%, transparent),
+    radial-gradient(1px 1px at 64% 28%, #cfe3f2a6 99%, transparent),
+    radial-gradient(1.1px 1.1px at 39% 33%, #dcecfab3 99%, transparent),
+    radial-gradient(.8px .8px at 88% 34%, #cfe3f299 99%, transparent);
+  animation:scTwinkle 11s ease-in-out infinite alternate;
+}
+@keyframes scTwinkle{from{opacity:.38}to{opacity:.72}}
+
+.moon{
+  position:absolute;
+  top:5%;
+  left:56%;
+  width:min(15vw,132px);
+  aspect-ratio:1;
+  border-radius:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(circle at 40% 36%, #fbfdff, #e2eef8 40%, #b3cddd 72%, #7f9fb4 100%);
+  box-shadow:
+    0 0 40px 12px rgba(206,232,248,.45),
+    0 0 130px 44px rgba(140,186,216,.28),
+    0 0 260px 90px rgba(96,150,184,.18);
+  filter:blur(.6px);
+  mix-blend-mode:screen;
+  opacity:.82;
+}
+.stage--welcome .moon{left:70%;top:8%;width:min(13vw,112px)}
+
+/* --------------------------------------------------------------- plates */
+.far{inset:-5%;background-image:url('assets/far.webp')}
+.mid{inset:-4%;background-image:url('assets/mid.webp')}
+.near{
+  inset:auto -6% -5% -6%;
+  height:56%;
+  background-image:url('assets/near.webp');
+  background-position:center bottom;
+  opacity:.5;
+  -webkit-mask-image:linear-gradient(to top, #000 12%, transparent 92%);
+  mask-image:linear-gradient(to top, #000 12%, transparent 92%);
+}
+.haze{
+  background:
+    linear-gradient(to bottom, rgba(4,10,18,.72) 0%, rgba(4,10,18,0) 26%),
+    linear-gradient(to top, rgba(3,8,14,.82) 0%, rgba(3,8,14,.18) 22%, transparent 46%);
+}
+
+/* ----------------------------------------------------------------- mist */
+.mist{inset:-8%;opacity:.85}
+.mist i{
+  position:absolute;
+  left:-32%;
+  right:-32%;
+  height:24%;
+  border-radius:50%;
+  filter:blur(24px);
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(168,205,226,.14) 24%,
+    rgba(206,232,246,.20) 50%,
+    rgba(168,205,226,.14) 76%,
+    transparent 100%);
+  animation:scMistDrift 38s ease-in-out infinite alternate;
+}
+.mist i:nth-child(1){top:40%}
+.mist i:nth-child(2){top:58%;height:18%;opacity:.7;animation-duration:52s;animation-delay:-11s}
+.mist i:nth-child(3){top:74%;height:22%;opacity:.55;animation-duration:64s;animation-delay:-26s}
+@keyframes scMistDrift{
+  from{transform:translate3d(-5%,0,0) scaleY(1)}
+  to{transform:translate3d(5%,-1.5%,0) scaleY(1.08)}
+}
+
+/* --------------------------------------------------------- light shafts */
+.shafts{
+  position:absolute;
+  inset:-30%;
+  background:repeating-linear-gradient(101deg,
+    transparent 0 46px,
+    rgba(198,228,246,.055) 46px 68px,
+    transparent 68px 124px);
+  filter:blur(8px);
+  mix-blend-mode:screen;
+  opacity:.7;
+  animation:scShaftSway 34s ease-in-out infinite alternate;
+}
+@keyframes scShaftSway{
+  from{transform:translate3d(-2%,0,0) rotate(-.7deg)}
+  to{transform:translate3d(2%,1%,0) rotate(.7deg)}
+}
+
+/* -------------------------------------------------------------- lanterns */
+.lanterns span{
+  position:absolute;
+  left:var(--l);
+  top:var(--t);
+  width:18px;
+  height:28px;
+  background:url('assets/lantern.svg') center/contain no-repeat;
+  filter:drop-shadow(0 0 8px rgba(255,208,140,.8)) drop-shadow(0 0 26px rgba(255,188,110,.4));
+  transform-origin:top center;
+  animation:scLanternSway 8s ease-in-out infinite alternate;
+  animation-delay:var(--d,0s);
+}
+.lanterns span::after{
+  content:'';
+  position:absolute;
+  inset:-70% -120%;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,206,140,.22), transparent 68%);
+  z-index:-1;
+}
+@keyframes scLanternSway{
+  from{transform:rotate(-2.6deg) translateY(0)}
+  to{transform:rotate(2.6deg) translateY(-3px)}
+}
+
+/* ------------------------------------------------------- foreground frame */
+.canopy{
+  inset:0 auto auto 0;
+  width:min(56vw,660px);
+  height:auto;
+  aspect-ratio:1;
+  background-image:url('assets/canopy.svg');
+  background-size:100% 100%;
+  background-position:top left;
+  transform-origin:top left;
+  opacity:.9;
+  filter:blur(1.1px) brightness(.9);
+}
+.canopy--r{inset:0 0 auto auto;background-position:top right;transform-origin:top right}
+
+.grasses{
+  inset:auto -4% -3% -4%;
+  height:clamp(140px,25vh,290px);
+  background-image:url('assets/grasses.svg');
+  background-size:100% 100%;
+  background-position:bottom center;
+  transform-origin:bottom center;
+  filter:blur(2.4px);
+  opacity:.96;
+}
+
+/* -------------------------------------------------------- grade & finish */
+.vignette{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(128% 82% at 50% 42%, transparent 38%, rgba(2,6,12,.42) 76%, rgba(1,4,9,.86) 100%);
+  box-shadow:inset 0 0 190px 55px rgba(2,6,12,.55);
+}
+.grain{
+  position:absolute;
+  inset:0;
+  opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+/* cool moonlight bloom over everything, ties the plates into one grade */
+.stage::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(70% 46% at 56% 6%, rgba(196,228,246,.16), transparent 66%),
+    radial-gradient(90% 60% at 50% 120%, rgba(24,74,84,.28), transparent 70%);
+  mix-blend-mode:screen;
+}
+
+/* --------------------------------------------------------------- content */
+#welcome > *:not(.stage),
+#garden > *:not(.stage){position:relative;z-index:2}
+
+/* ======================================================== WELCOME SCREEN */
+#welcome .intro-wrap{
+  max-width:min(720px,94vw);
+  padding-top:clamp(10px,4svh,44px);
+  z-index:2;
+}
+#welcome .intro-illustration{
+  height:clamp(300px,44svh,430px);
+  max-width:620px;
+  background:none;
+}
+#welcome .intro-moon{display:none}
+
+#welcome .gate-arch{
+  width:206px;
+  height:272px;
+  border:9px solid #56707f;
+  border-bottom:0;
+  border-top-color:#8fa8b8;
+  border-radius:118px 118px 0 0;
+  background:
+    radial-gradient(62% 66% at 50% 100%, rgba(240,201,135,.34), transparent 72%),
+    linear-gradient(#16303f,#0a1721);
+  box-shadow:
+    0 0 0 1px rgba(206,232,246,.16),
+    inset 0 0 70px rgba(240,201,135,.20),
+    0 0 100px rgba(120,180,210,.24),
+    0 34px 70px -22px rgba(0,0,0,.95);
+  transform:translateX(-50%) scale(1.1);
+  transform-origin:bottom center;
+}
+#welcome .gate-arch::after{
+  content:'';
+  position:absolute;
+  left:-30%;
+  right:-30%;
+  bottom:-14px;
+  height:44px;
+  border-radius:50%;
+  background:radial-gradient(ellipse, rgba(240,201,135,.26), transparent 70%);
+  filter:blur(8px);
+}
+#welcome .gate-door{
+  inset:13px 11px 0;
+  border:1px solid rgba(240,201,135,.55);
+  border-bottom:0;
+  background:
+    radial-gradient(60% 55% at 50% 92%, rgba(255,214,150,.34), transparent 74%),
+    repeating-linear-gradient(90deg,#122b38,#122b38 17px,#0b1c26 18px,#0b1c26 20px);
+  color:#f6e0b4;
+  text-shadow:0 0 26px rgba(255,214,150,.85);
+}
+#welcome .gate-flower{
+  color:#8fb0a4;
+  text-shadow:0 0 20px rgba(180,225,240,.55);
+  filter:blur(.3px);
+}
+#welcome .knight{
+  filter:drop-shadow(0 12px 14px rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(180,220,245,.25));
+  z-index:2;
+}
+
+#welcome .intro-wrap > .eyebrow{
+  margin-top:26px;
+  color:#bcd4e2;
+  letter-spacing:.26em;
+}
+#welcome h1{
+  text-shadow:0 10px 50px rgba(2,8,16,.9), 0 2px 8px rgba(2,8,16,.7);
+}
+#welcome h1 em{
+  color:#f2d6a4;
+  text-shadow:0 0 60px rgba(240,201,135,.35), 0 8px 40px rgba(2,8,16,.9);
+}
+#welcome .lead{
+  color:#c6d6de;
+  text-shadow:0 2px 22px rgba(2,8,16,.95);
+}
+
+#welcome .gate-question{
+  max-width:520px;
+  padding:24px 22px 22px;
+  border:1px solid rgba(206,232,246,.16);
+  border-radius:16px;
+  background:linear-gradient(158deg, rgba(13,30,45,.78), rgba(5,13,23,.55));
+  box-shadow:0 40px 90px -55px #000, inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(9px) saturate(1.1);
+  backdrop-filter:blur(9px) saturate(1.1);
+}
+#welcome .ornament{color:#9fc0d2;letter-spacing:.4em}
+#welcome .answer-row input{
+  background:rgba(3,10,18,.78);
+  border:1px solid rgba(217,193,140,.38);
+  border-radius:9px;
+  color:#f1e7d3;
+  padding:13px 14px;
+  transition:border-color .3s, box-shadow .3s;
+}
+#welcome .answer-row input:focus{
+  border-color:rgba(240,201,135,.75);
+  box-shadow:0 0 0 4px rgba(240,201,135,.12), 0 0 30px -8px rgba(240,201,135,.5);
+}
+#welcome .goldbtn{
+  border-radius:9px;
+  border-color:rgba(240,201,135,.85);
+  background:linear-gradient(180deg,#efd4a0,#c9a464);
+  box-shadow:0 10px 30px -12px rgba(240,201,135,.7), inset 0 1px 0 rgba(255,255,255,.5);
+}
+#welcome .goldbtn:hover{background:linear-gradient(180deg,#fbe3b6,#d9b478)}
+#welcome .textbtn{color:#b9d2e0}
+#welcome .tiny-note{color:#8fa8b4}
+
+/* ========================================================= GARDEN SCREEN */
+#garden .garden-heading{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:min(84svh,740px);
+  max-width:none;
+  padding:clamp(56px,9svh,110px) 0 clamp(26px,5svh,54px);
+}
+#garden .garden-heading::before{
+  content:'';
+  position:absolute;
+  inset:-10% -40%;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(56% 54% at 50% 48%, rgba(4,10,18,.80) 0%, rgba(4,10,18,.48) 46%, transparent 74%);
+}
+#garden .garden-heading .eyebrow{
+  color:#a9c6d6;
+  letter-spacing:.34em;
+  text-shadow:0 2px 18px rgba(0,0,0,.9);
+}
+#garden .garden-heading h1{
+  font-size:clamp(38px,7vw,80px);
+  line-height:1.03;
+  letter-spacing:-.042em;
+  margin-bottom:4px;
+  text-shadow:0 12px 60px rgba(2,8,16,.92), 0 2px 8px rgba(2,8,16,.7);
+}
+#garden .garden-heading h1 em{
+  color:#f2d6a4;
+  text-shadow:0 0 70px rgba(240,201,135,.32), 0 10px 50px rgba(2,8,16,.9);
+}
+#garden .garden-heading .lead{
+  max-width:520px;
+  color:#c9dae2;
+  text-shadow:0 2px 24px rgba(2,8,16,.95);
+}
+
+/* the framed photo becomes a film-style scene caption */
+#garden .tree-scene{
+  height:auto;
+  min-height:0;
+  margin:0;
+  padding:0;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  overflow:visible;
+}
+#garden .tree-scene::after{display:none}
+#garden .scene-caption{
+  position:static;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  padding:0 4px;
+  color:#a9c6d6;
+  font-size:10px;
+  line-height:2;
+  letter-spacing:.32em;
+  text-shadow:0 2px 16px rgba(0,0,0,.95);
+}
+#garden .scene-caption::before,
+#garden .scene-caption::after{
+  content:'';
+  height:1px;
+  flex:1;
+  max-width:96px;
+}
+#garden .scene-caption::before{background:linear-gradient(90deg, transparent, rgba(169,198,214,.5))}
+#garden .scene-caption::after{background:linear-gradient(270deg, transparent, rgba(169,198,214,.5))}
+
+#garden .knight-welcome{
+  max-width:760px;
+  margin:38px auto 0;
+  padding:22px 26px;
+  border:1px solid rgba(206,232,246,.14);
+  border-radius:18px;
+  background:linear-gradient(152deg, rgba(14,32,47,.78), rgba(5,14,24,.48));
+  box-shadow:0 40px 90px -60px #000, inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(10px) saturate(1.08);
+  backdrop-filter:blur(10px) saturate(1.08);
+}
+#garden .knight-welcome strong{color:#f4e2bf}
+#garden .knight-welcome p{color:#b8c9d0}
+
+#garden .section-heading{
+  margin:clamp(54px,8vw,92px) 0 30px;
+  padding-bottom:15px;
+  border-bottom:1px solid rgba(206,232,246,.12);
+}
+#garden .section-heading h2{
+  font-size:clamp(26px,3.4vw,34px);
+  text-shadow:0 6px 30px rgba(0,0,0,.8);
+}
+#garden .section-heading .eyebrow{color:#a9c6d6}
+
+/* --------------------------------------------------- the winding path */
+#places{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:46px 6%;
+  padding:6px 0 10px;
+}
+#places::before{
+  content:'';
+  position:absolute;
+  inset:-2% 0;
+  z-index:0;
+  pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 -4 C 20 10 20 22 50 34 C 80 46 80 58 50 70 C 20 82 20 92 50 104' fill='none' stroke='%23f0c987' stroke-opacity='.15' stroke-width='1.3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+
+#places .place{
+  --py:0px;
+  --lift:0px;
+  --sc:1;
+  position:relative;
+  z-index:1;
+  min-height:0;
+  overflow:visible;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  padding:24px 24px 32px;
+  border:1px solid rgba(206,232,246,.13);
+  border-radius:16px;
+  color:#f4ead8;
+  background:linear-gradient(155deg, rgba(13,30,46,.74), rgba(5,14,24,.42) 62%, rgba(4,11,20,.2));
+  box-shadow:0 44px 90px -62px #000, inset 0 1px 0 rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(6px) saturate(1.08);
+  backdrop-filter:blur(6px) saturate(1.08);
+  transform:translate3d(0, calc(var(--py) + var(--lift)), 0) scale(var(--sc));
+  transform-origin:50% 100%;
+  transition:transform .5s cubic-bezier(.22,.61,.36,1), border-color .5s, box-shadow .5s, background .5s;
+}
+#places .place::before{
+  color:#cfe3ef;
+  opacity:.09;
+  font-size:70px;
+  top:-8px;
+  right:10px;
+}
+#places .place::after{
+  inset:0;
+  border:0;
+  border-radius:16px;
+  box-shadow:inset 0 0 70px rgba(120,180,210,.06);
+}
+#places .place > *{position:relative;z-index:1}
+#places .place:hover,
+#places .place:focus-visible{
+  --lift:-8px;
+  border-color:rgba(240,201,135,.42);
+  background:linear-gradient(155deg, rgba(18,38,56,.8), rgba(6,17,29,.5) 62%, rgba(4,11,20,.26));
+  box-shadow:0 54px 100px -58px #000, 0 0 64px -22px rgba(240,201,135,.34), inset 0 1px 0 rgba(255,255,255,.08);
+}
+#places .place:active{--lift:-2px}
+
+#places .place .symbol{
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  margin:0 0 16px;
+  font-size:20px;
+  color:#f7e3b6;
+  border:1px solid rgba(240,201,135,.36);
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 30%, rgba(255,224,170,.3), rgba(240,201,135,.06) 72%);
+  box-shadow:0 0 26px rgba(240,201,135,.22), inset 0 0 18px rgba(255,214,150,.14);
+}
+#places .place .place-number{
+  top:22px;
+  right:22px;
+  color:rgba(206,232,246,.38);
+  font-size:10px;
+  letter-spacing:.18em;
+}
+#places .place strong{
+  font:400 clamp(19px,2.1vw,25px)/1.15 var(--serif);
+  max-width:16ch;
+  text-shadow:0 2px 20px rgba(0,0,0,.85);
+}
+#places .place small{
+  margin-top:10px;
+  max-width:34ch;
+  color:#b2c6cf;
+  font-size:12px;
+  line-height:1.6;
+}
+#places .place .place-arrow{
+  right:22px;
+  bottom:22px;
+  color:rgba(240,201,135,.85);
+  transition:transform .4s;
+}
+#places .place:hover .place-arrow{transform:translate(3px,-3px)}
+
+#places .place:nth-child(1){--py:0px;--sc:1}
+#places .place:nth-child(2){--py:28px;--sc:1.015}
+#places .place:nth-child(3){--py:0px;--sc:1.03}
+#places .place:nth-child(4){--py:28px;--sc:1.045}
+#places .place:nth-child(5){--py:0px;--sc:1.06}
+#places .place:nth-child(6){--py:28px;--sc:1.075}
+
+/* ------------------------------------------------------- bridge & privacy */
+#garden .bridge-card{
+  margin-top:clamp(34px,6vw,58px);
+  padding:26px 28px;
+  border:1px solid rgba(240,201,135,.2);
+  border-radius:18px;
+  background:linear-gradient(105deg, rgba(30,24,42,.82), rgba(9,21,33,.6));
+  box-shadow:0 44px 90px -62px #000, inset 0 1px 0 rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(9px) saturate(1.1);
+  backdrop-filter:blur(9px) saturate(1.1);
+  transition:transform .45s, border-color .45s, box-shadow .45s;
+}
+#garden .bridge-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(240,201,135,.48);
+  box-shadow:0 54px 100px -58px #000, 0 0 60px -24px rgba(240,201,135,.3);
+}
+#garden .bridge-icon{color:#e2b6bd}
+#garden .bridge-copy strong{font-size:clamp(21px,2.6vw,26px);color:#f4e2bf}
+#garden .bridge-copy > span{color:#bccbd2}
+
+#garden .privacy-panel{
+  margin-top:28px;
+  padding:18px 22px;
+  border:1px solid rgba(206,232,246,.1);
+  border-radius:14px;
+  background:rgba(4,12,20,.48);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+  color:#a6bac3;
+}
+#garden .privacy-panel > span{color:#d9c48f}
+#garden .privacy-panel .outlinebtn{
+  border-radius:9px;
+  border-color:rgba(206,232,246,.24);
+  color:#e3d4b5;
+}
+
+/* ======================================= room / bridge / library ambience */
+#room::before,
+#bridge::before,
+#allBooks::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(80% 52% at 50% -8%, rgba(72,124,152,.30), transparent 64%),
+    radial-gradient(58% 44% at 88% 90%, rgba(240,201,135,.09), transparent 72%),
+    radial-gradient(72% 52% at 8% 68%, rgba(38,88,106,.20), transparent 72%);
+}
+#room > *, #bridge > *, #allBooks > *{position:relative;z-index:1}
+
+#room .room-hero{
+  border:1px solid rgba(206,232,246,.14);
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 50% -18%, var(--room-light), transparent 64%),
+    linear-gradient(152deg, var(--room-bg), #0b1626 72%);
+  box-shadow:0 44px 100px -62px #000, inset 0 1px 0 rgba(255,255,255,.06);
+}
+#room .room-hero::before{opacity:.10}
+#room .room-hero::after{opacity:.10}
+#room .room-art{
+  background:rgba(10,22,34,.7);
+  box-shadow:0 0 60px var(--room-light), inset 0 0 30px rgba(0,0,0,.4);
+}
+#room .narration{
+  border-radius:14px;
+  border-color:rgba(206,232,246,.14);
+  background:linear-gradient(150deg, rgba(14,32,47,.72), rgba(5,14,24,.45));
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+
+#bridge .bridge-scene{
+  border-radius:18px;
+  border-color:rgba(206,232,246,.16);
+  box-shadow:0 44px 100px -62px #000, inset 0 0 90px rgba(120,180,210,.12);
+}
+#bridge .bridge-water{
+  background:repeating-linear-gradient(0deg, rgba(130,185,208,.5), rgba(130,185,208,.5) 1px, transparent 1px, transparent 7px);
+  opacity:.45;
+}
+
+footer{
+  position:relative;
+  z-index:2;
+  text-shadow:0 2px 16px rgba(0,0,0,.9);
+}
+
+/* ============================================================ responsive */
+@media (max-width:900px){
+  #places{gap:40px 5%}
+  #places .place{padding:20px 20px 28px}
+  #places .place .symbol{width:40px;height:40px;font-size:17px;margin-bottom:13px}
+}
+
+@media (max-width:760px){
+  #welcome .gate-arch{width:172px;height:228px;transform:translateX(-50%) scale(1.04)}
+  #welcome .intro-illustration{height:clamp(270px,38svh,340px)}
+  #welcome .knight{left:calc(50% + 74px);transform:scale(.9);transform-origin:bottom center}
+  #welcome .gate-question{padding:20px 16px}
+  #welcome .answer-row{flex-direction:column}
+  #welcome .answer-row .goldbtn{width:100%}
+  #welcome .gate-flower{font-size:44px}
+
+  #garden .garden-heading{min-height:min(78svh,620px);padding:clamp(44px,8svh,80px) 0 26px}
+  #garden .garden-heading h1{font-size:clamp(34px,9vw,52px)}
+  #garden .knight-welcome{margin:28px 0 0;padding:18px 16px;border-radius:16px}
+  #garden .section-heading{margin:48px 0 24px}
+  #garden .bridge-card{padding:20px 18px;border-radius:16px}
+  #garden .privacy-panel{padding:16px 16px;border-radius:13px}
+
+  .moon{width:min(22vw,104px);top:4%}
+  .stage--welcome .moon{width:min(20vw,92px);left:74%}
+  .canopy{width:min(74vw,460px);opacity:.82;filter:blur(1.4px) brightness(.85)}
+  .grasses{height:clamp(110px,19vh,190px);filter:blur(2.8px)}
+  .mist i{filter:blur(18px)}
+  .shafts{opacity:.55}
+  .lanterns span{width:15px;height:24px}
+
+  /* the path becomes a lantern-lit trail */
+  #places{
+    grid-template-columns:1fr;
+    gap:0;
+    padding:0 0 4px 34px;
+  }
+  #places::before{
+    inset:8px auto 8px 11px;
+    width:2px;
+    background:linear-gradient(180deg,
+      transparent 0%,
+      rgba(240,201,135,.42) 7%,
+      rgba(150,205,215,.32) 48%,
+      rgba(240,201,135,.38) 92%,
+      transparent 100%);
+    box-shadow:0 0 16px rgba(240,201,135,.25);
+  }
+  #places .place{
+    --py:0px;
+    --lift:0px;
+    --sc:1;
+    margin:0 0 14px;
+    padding:17px 17px 19px 58px;
+    border-radius:14px;
+    transform:none;
+    -webkit-backdrop-filter:blur(4px);
+    backdrop-filter:blur(4px);
+  }
+  #places .place:hover,
+  #places .place:focus-visible{transform:translateY(-2px)}
+  #places .place::before{
+    content:'';
+    position:absolute;
+    left:-23px;
+    top:31px;
+    right:auto;
+    width:23px;
+    height:1px;
+    font-size:0;
+    opacity:1;
+    color:transparent;
+    background:linear-gradient(90deg, rgba(240,201,135,.55), rgba(240,201,135,.12));
+  }
+  #places .place::after{display:none}
+  #places .place .symbol{
+    position:absolute;
+    left:14px;
+    top:16px;
+    width:32px;
+    height:32px;
+    margin:0;
+    font-size:15px;
+  }
+  #places .place strong{font-size:19px;max-width:none}
+  #places .place small{font-size:11.5px;max-width:none;margin-top:7px}
+  #places .place .place-number{top:16px;right:16px;font-size:9px}
+  #places .place .place-arrow{right:16px;bottom:14px;font-size:15px}
+}
+
+@media (max-width:420px){
+  #places{padding-left:30px}
+  #places::before{left:9px}
+  #places .place{padding:15px 14px 17px 52px}
+  #places .place .symbol{left:11px;width:30px;height:30px;font-size:14px}
+  #places .place::before{left:-21px;width:21px;top:29px}
+  #places .place strong{font-size:18px}
+  .canopy{width:min(84vw,380px)}
+  #garden .garden-heading h1{font-size:clamp(32px,9.4vw,44px)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .camera{animation:none}
+  .stars,.mist i,.shafts,.lanterns span{animation:none}
+  .stage .layer{transform:none}
+}
